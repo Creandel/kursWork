@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import ru.ssau.todo.config.PasswordEncoderConfig;
 import ru.ssau.todo.entity.User;
 import ru.ssau.todo.entity.dto.UserDto;
 import ru.ssau.todo.exception.UserNotFoundException;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 public class UserController {
 
     private final UserRepository userRepository;
+    private final PasswordEncoderConfig passwordEncoder;
 
     private UserDto toDto(User user) {
         UserDto dto = new UserDto();
@@ -37,8 +40,8 @@ public class UserController {
     // 1. Получить свой профиль
     @GetMapping("/me")
     public ResponseEntity<UserDto> getMyProfile(Authentication auth) {
-//        User user = userRepository.findByUsername(auth.getName());
-        User user = userRepository.findByUsername("user");
+        User user = userRepository.findByUsername(auth.getName());
+//        User user = userRepository.findByUsername("user");
         if (user == null) throw new UserNotFoundException();
         return ResponseEntity.ok(toDto(user));
     }
@@ -71,8 +74,8 @@ public class UserController {
     @PutMapping("/me")
     public ResponseEntity<UserDto> updateMyProfile(@RequestBody UserDto dto,
                                                    Authentication auth) {
-//        User user = userRepository.findByUsername(auth.getName());
-        User user = userRepository.findByUsername("user");
+        User user = userRepository.findByUsername(auth.getName());
+//        User user = userRepository.findByUsername("user");
         if (user == null) throw new UserNotFoundException();
 
         // Проверка уникальности username (если меняется)
@@ -99,21 +102,20 @@ public class UserController {
     // 6. Удалить свой аккаунт
     @DeleteMapping("/me")
     public ResponseEntity<Void> deleteMyAccount(Authentication auth) {
-//        User user = userRepository.findByUsername(auth.getName());
-        User user = userRepository.findByUsername("User");
+        User user = userRepository.findByUsername(auth.getName());
+//        User user = userRepository.findByUsername("User");
         if (user == null) throw new UserNotFoundException();
         userRepository.deleteById(user.getId());
         return ResponseEntity.noContent().build();
     }
 
     // 5. РЕГИСТРАЦИЯ НОВОГО ПОЛЬЗОВАТЕЛЯ (добавить этот метод)
-    @PostMapping
+    // UserController.java – исправленный метод регистрации
+    @PostMapping("/register")
     public ResponseEntity<UserDto> registerUser(@RequestBody UserDto dto) {
-        // Проверка уникальности username
         if (userRepository.findByUsername(dto.getUsername()) != null) {
             throw new UsernameAlreadyExistsException();
         }
-        // Проверка уникальности email
         if (userRepository.findByEmail(dto.getEmail()) != null) {
             throw new EmailAlreadyExistsException();
         }
@@ -121,13 +123,12 @@ public class UserController {
         User user = new User();
         user.setUsername(dto.getUsername());
         user.setEmail(dto.getEmail());
+        user.setPassword(passwordEncoder.bCryptPasswordEncoder().encode(dto.getPassword())); // ШИФРУЕМ
         user.setFirstName(dto.getFirstName());
         user.setLastName(dto.getLastName());
         user.setCreatedAt(LocalDateTime.now());
 
         User saved = userRepository.save(user);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .header("Location", "/users/profile/" + saved.getId())
-                .body(toDto(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(toDto(saved));
     }
 }

@@ -55,8 +55,8 @@ public class CommentController {
                                                  Authentication auth) {
         Task task = taskRepository.findById(dto.getTaskId())
                 .orElseThrow(TaskNotFoundException::new);
-//        User user = userRepository.findByUsername(auth.getName());
-        User user = userRepository.findByUsername("user");
+        User user = userRepository.findByUsername(auth.getName());
+//        User user = userRepository.findByUsername("user");
         if (user == null) throw new UserNotFoundException();
 
         Comment comment = new Comment();
@@ -78,8 +78,8 @@ public class CommentController {
                                                     Authentication auth) {
         Comment comment = commentRepository.findById(id)
                 .orElseThrow(CommentNotFoundException::new);
-//        User currentUser = userRepository.findByUsername(auth.getName());
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
         if (!comment.getUser().getId().equals(currentUser.getId())) {
             throw new CommentEditException();
         }
@@ -93,8 +93,8 @@ public class CommentController {
     public ResponseEntity<Void> deleteComment(@PathVariable Long id, Authentication auth) {
         Comment comment = commentRepository.findById(id)
                 .orElseThrow(CommentNotFoundException::new);
-//        User currentUser = userRepository.findByUsername(auth.getName());
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
         if (!comment.getUser().getId().equals(currentUser.getId())) {
             throw new CommentEditException();
         }

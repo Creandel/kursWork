@@ -2,6 +2,7 @@ package ru.ssau.todo.entity.dto;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 import java.time.LocalDateTime;
 
@@ -14,4 +15,5 @@ public class UserDto {
     private String firstName;
     private String lastName;
     private LocalDateTime createdAt;
+    private String password;
 }

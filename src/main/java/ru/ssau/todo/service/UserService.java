@@ -1,7 +1,9 @@
 package ru.ssau.todo.service;
 
 import lombok.AllArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import ru.ssau.todo.config.PasswordEncoderConfig;
 import ru.ssau.todo.entity.User;
 import ru.ssau.todo.entity.dto.UserDto;
 import ru.ssau.todo.exception.EmailAlreadyExistsException;
@@ -19,6 +21,7 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoderConfig passwordEncoder;
 
     private UserDto toDto(User user) {
         UserDto dto = new UserDto();
@@ -90,22 +93,28 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
-    public UserDto registerUser(RegistrationDto dto) {
+    public UserDto registerUser(UserDto dto) {
+        // Проверка уникальности username и email
         if (userRepository.findByUsername(dto.getUsername()) != null) {
             throw new UsernameAlreadyExistsException();
         }
         if (userRepository.findByEmail(dto.getEmail()) != null) {
             throw new EmailAlreadyExistsException();
         }
+
         User user = new User();
         user.setUsername(dto.getUsername());
         user.setEmail(dto.getEmail());
-        user.setPassword(passwordEncoder.encode(dto.getPassword()));  // шифруем
+        user.setPassword(passwordEncoder.bCryptPasswordEncoder().encode(dto.getPassword()));
         user.setFirstName(dto.getFirstName());
         user.setLastName(dto.getLastName());
-        user.setCreatedAt(now());
-        return toDto(userRepository.save(user));
+        user.setCreatedAt(LocalDateTime.now());
+
+        User saved = userRepository.save(user);
+        return toDto(saved);
     }
+
+
 
 
 }

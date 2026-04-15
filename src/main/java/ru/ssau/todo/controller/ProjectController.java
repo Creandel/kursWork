@@ -37,7 +37,7 @@ public class ProjectController {
 
     @GetMapping
     public ResponseEntity<List<ProjectDto>> getMyProjects(Authentication auth) {
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
         List<ProjectDto> projects = projectRepository.findByOwnerId(currentUser.getId())
                 .stream().map(this::toDto).collect(Collectors.toList());
         return ResponseEntity.ok(projects);
@@ -53,8 +53,8 @@ public class ProjectController {
     @PostMapping
     public ResponseEntity<ProjectDto> createProject(@RequestBody ProjectDto dto,
                                                     Authentication auth) {
-//        User owner = userRepository.findByUsername(auth.getName());
-        User owner = userRepository.findByUsername("user");
+        User owner = userRepository.findByUsername(auth.getName());
+//        User owner = userRepository.findByUsername("user");
         if (owner == null) throw new UserNotFoundException();
 
         Project project = new Project();
@@ -76,8 +76,8 @@ public class ProjectController {
         Project project = projectRepository.findById(id)
                 .orElseThrow(ProjectNotFoundException::new);
 
-//        User currentUser = userRepository.findByUsername(auth.getName());
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
         if (!project.getOwner().getId().equals(currentUser.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -93,8 +93,8 @@ public class ProjectController {
         Project project = projectRepository.findById(id)
                 .orElseThrow(ProjectNotFoundException::new);
 
-//        User currentUser = userRepository.findByUsername(auth.getName());
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
         if (!project.getOwner().getId().equals(currentUser.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }

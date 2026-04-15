@@ -65,8 +65,8 @@ public class TaskController {
             @RequestParam(value = "to", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
             Authentication auth) {
 
-//        User currentUser = userRepository.findByUsername(auth.getName());
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
         if (currentUser == null) throw new UserNotFoundException();
 
         if (from == null) from = LocalDateTime.of(1970, 1, 1, 0, 0);
@@ -82,8 +82,8 @@ public class TaskController {
     @GetMapping("/{id}")
     public ResponseEntity<TaskDto> getTask(@PathVariable Long id, Authentication auth) {
         Task task = taskRepository.findById(id).orElseThrow(TaskNotFoundException::new);
-//        User currentUser = userRepository.findByUsername(auth.getName());
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
         // Проверяем, что задача принадлежит текущему пользователю (createdBy)
         if (!task.getCreatedBy().getId().equals(currentUser.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -94,7 +94,7 @@ public class TaskController {
     // 3. Создать новую задачу (используем TaskCreateDto)
     @PostMapping
     public ResponseEntity<TaskDto> createTask(@RequestBody TaskDto dto, Authentication auth) {
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
         if (currentUser == null) throw new UserNotFoundException();
 
         Project project = projectRepository.findById(dto.getProjectId())
@@ -131,8 +131,8 @@ public class TaskController {
                                               @RequestBody TaskDto dto,
                                               Authentication auth) {
         Task task = taskRepository.findById(id).orElseThrow(TaskNotFoundException::new);
-//        User currentUser = userRepository.findByUsername(auth.getName());
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
 
         if (!task.getCreatedBy().getId().equals(currentUser.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -165,8 +165,8 @@ public class TaskController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Long id, Authentication auth) {
         Task task = taskRepository.findById(id).orElseThrow(TaskNotFoundException::new);
-//        User currentUser = userRepository.findByUsername(auth.getName());
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
 
         if (!task.getCreatedBy().getId().equals(currentUser.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -179,8 +179,8 @@ public class TaskController {
     // 6. Подсчёт активных задач (как в примере)
     @GetMapping("/active/count")
     public ResponseEntity<Long> countActiveTasks(Authentication auth) {
-        User currentUser = userRepository.findByUsername("user");
-//        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
         long count = taskRepository.countActiveTasksByUserId(currentUser.getId());
         return ResponseEntity.ok(count);
     }

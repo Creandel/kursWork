@@ -62,8 +62,8 @@ public class AttachmentController {
                                                           Authentication auth) {
         Task task = taskRepository.findById(dto.getTaskId())
                 .orElseThrow(TaskNotFoundException::new);
-//        User currentUser = userRepository.findByUsername(auth.getName());
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
         if (currentUser == null) throw new UserNotFoundException();
 
         Attachment attachment = new Attachment();
@@ -85,8 +85,8 @@ public class AttachmentController {
     public ResponseEntity<Void> deleteAttachment(@PathVariable Long id, Authentication auth) {
         Attachment attachment = attachmentRepository.findById(id)
                 .orElseThrow(AttachmentNotFoundException::new);
-//        User currentUser = userRepository.findByUsername(auth.getName());
-        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
         // разрешаем удалять только тому, кто загрузил, или создателю задачи (упрощённо – загрузившему)
         if (!attachment.getUploadedBy().getId().equals(currentUser.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();

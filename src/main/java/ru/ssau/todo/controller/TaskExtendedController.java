@@ -62,8 +62,8 @@ public class TaskExtendedController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate deadlineTo,
             Authentication auth) {
 
-        User currentUser = userRepository.findByUsername("user");
-//        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
         if (currentUser == null) throw new UserNotFoundException();
 
         List<Task> tasks = taskRepository.findAll(); // получим все, потом фильтруем в коде (для простоты)
@@ -89,8 +89,8 @@ public class TaskExtendedController {
                                                 @RequestParam TaskStatus newStatus,
                                                 Authentication auth) {
         Task task = taskRepository.findById(id).orElseThrow(TaskNotFoundException::new);
-        User currentUser = userRepository.findByUsername("user");
-//        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
         if (!task.getCreatedBy().getId().equals(currentUser.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -105,8 +105,8 @@ public class TaskExtendedController {
                                                   @RequestParam TaskPriority newPriority,
                                                   Authentication auth) {
         Task task = taskRepository.findById(id).orElseThrow(TaskNotFoundException::new);
-        User currentUser = userRepository.findByUsername("user");
-//        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
         if (!task.getCreatedBy().getId().equals(currentUser.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -121,8 +121,8 @@ public class TaskExtendedController {
                                               @RequestParam Long assigneeId,
                                               Authentication auth) {
         Task task = taskRepository.findById(id).orElseThrow(TaskNotFoundException::new);
-        User currentUser = userRepository.findByUsername("user");
-//        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
         if (!task.getCreatedBy().getId().equals(currentUser.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
@@ -135,8 +135,8 @@ public class TaskExtendedController {
 
     @GetMapping("/stats/status")
     public ResponseEntity<List<TaskStatusDto>> getStatusStatistics(Authentication auth) {
-        User currentUser = userRepository.findByUsername("user");
-//        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
         List<Task> userTasks = taskRepository.findAll().stream()
                 .filter(t -> t.getCreatedBy().getId().equals(currentUser.getId()))
                 .collect(Collectors.toList());
@@ -153,8 +153,8 @@ public class TaskExtendedController {
 
     @GetMapping("/stats/priority")
     public ResponseEntity<List<TaskPriorityDto>> getPriorityStatistics(Authentication auth) {
-        User currentUser = userRepository.findByUsername("user");
-//        User currentUser = userRepository.findByUsername(auth.getName());
+//        User currentUser = userRepository.findByUsername("user");
+        User currentUser = userRepository.findByUsername(auth.getName());
         List<Task> userTasks = taskRepository.findAll().stream()
                 .filter(t -> t.getCreatedBy().getId().equals(currentUser.getId()))
                 .collect(Collectors.toList());
